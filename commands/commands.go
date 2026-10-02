@@ -1,0 +1,44 @@
+package commands
+
+import (
+	tea "charm.land/bubbletea/v2"
+	"github.com/Lechenco/sudoku-solver/models/board"
+	"github.com/Lechenco/sudoku-solver/models/gamestate"
+)
+
+type UpdateStateMsg struct {
+	Board board.Board
+	NextStep gamestate.Step
+	ErrorMessage string
+}
+
+func UpdateState(msg UpdateStateMsg) tea.Cmd {
+	return func() tea.Msg {
+		return msg
+	}
+}
+
+type UpdateBoardMsg struct {
+	Board board.Board
+}
+
+func UpdateBoard(board board.Board) tea.Cmd {
+	return func() tea.Msg {
+		return UpdateBoardMsg{
+			board,
+		}
+	}
+}
+
+type UpdateStepsMsg struct {
+	NextStep gamestate.Step
+}
+
+func UpdateSteps(nextStep gamestate.Step) tea.Cmd {
+	return func() tea.Msg {
+
+		return UpdateStepsMsg{
+			nextStep,
+		}
+	}
+}
