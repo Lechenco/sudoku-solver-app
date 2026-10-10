@@ -2,7 +2,9 @@ package components
 
 import (
 	"Lechenco/sudoku-solver-app/commands"
+	"Lechenco/sudoku-solver-app/styles"
 	"fmt"
+	"strings"
 
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
@@ -10,15 +12,17 @@ import (
 	"github.com/Lechenco/sudoku-solver/models/gamestate"
 )
 
-type styles struct {
-	list lipgloss.Style
-}
+var foregroundStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("15"))
+var selectedStyle = lipgloss.NewStyle().Background(lipgloss.Color("3")).Foreground(lipgloss.Color("8"))
 
 type stepItem struct {
 	gamestate.Step
 }
 
-func (i stepItem) Title() string { return i.GetStrategyName() }
+func (i stepItem) Title() string { 
+	title := i.GetStrategyName() 
+	return strings.Replace(title, "_", " ", -1)
+}
 func (i stepItem) Description() string { return fmt.Sprintf("%v", i.Step) }
 func (i stepItem) FilterValue() string { return i.GetStrategyName() }
 
@@ -26,36 +30,43 @@ type StepListModel struct {
 	steps []stepItem
 	index int
 	list list.Model
-	styles styles
 }
 
 func NewStepListModel() StepListModel {
 	steplist := list.New([]list.Item{}, list.NewDefaultDelegate(), 0, 0)
 	steplist.Title = "Steps"
 
+	appStyles := styles.NewAppStyles()
+
+	delegate := itemDelegate{
+		&appStyles,
+	}
+
 	list := StepListModel{
 		list: steplist,
 	}
 
-	list.list.SetSize(30, 30)
+	list.list.SetSize(40, 10)
+	list.list.SetFilteringEnabled(false)
+	list.list.SetShowHelp(false)
+	list.list.SetShowStatusBar(false)
+	list.list.Styles.Title = appStyles.Foreground
+	list.list.Styles.NoItems = appStyles.Foreground
+	list.list.SetDelegate(delegate)
 
 	return list
 }
 
-func (l StepListModel) Init() tea.Cmd {
-	return nil
-}
-
-func (l StepListModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (l StepListModel) Update(msg tea.Msg) (StepListModel, tea.Cmd) {
 	switch msg := msg.(type) {
-	case commands.UpdateStepsMsg:
+	case commands.SetNextStepMsg:
 		newItem := stepItem{ Step: msg.NextStep }
-		insCmd := l.list.InsertItem(0, newItem)
-		return l, insCmd
+		l.list.InsertItem(0, newItem)
+		return l, nil
 	}
-	return nil, nil
+	return l, nil
 }
 
 func (l StepListModel) View() tea.View {
-	return tea.NewView(l.styles.list.Render(l.list.View()))
+	return tea.NewView(lipgloss.NewStyle().Render(l.list.View()))
 }

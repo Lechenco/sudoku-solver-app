@@ -3,6 +3,7 @@ package commands
 import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/Lechenco/sudoku-solver/models/board"
+	"github.com/Lechenco/sudoku-solver/models/cells"
 	"github.com/Lechenco/sudoku-solver/models/gamestate"
 )
 
@@ -20,24 +21,26 @@ func UpdateState(msg UpdateStateMsg) tea.Cmd {
 
 type UpdateBoardMsg struct {
 	Board board.Board
+	HighlightCells []cells.Position
 }
 
-func UpdateBoard(board board.Board) tea.Cmd {
+func UpdateBoard(board board.Board, highlightCells []cells.Position) tea.Cmd {
 	return func() tea.Msg {
 		return UpdateBoardMsg{
-			board,
+			Board: board,
+			HighlightCells: highlightCells,
 		}
 	}
 }
 
-type UpdateStepsMsg struct {
+type SetNextStepMsg struct {
 	NextStep gamestate.Step
 }
 
-func UpdateSteps(nextStep gamestate.Step) tea.Cmd {
+func SetNextStep(nextStep gamestate.Step) tea.Cmd {
 	return func() tea.Msg {
 
-		return UpdateStepsMsg{
+		return SetNextStepMsg{
 			nextStep,
 		}
 	}

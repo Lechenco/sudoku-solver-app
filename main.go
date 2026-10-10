@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	solver "github.com/Lechenco/sudoku-solver"
+	"github.com/Lechenco/sudoku-solver/models/cells"
 	"github.com/Lechenco/sudoku-solver/services/strategy"
 )
 
@@ -69,30 +70,24 @@ func (a appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmds := []tea.Cmd{}
 		if msg.ErrorMessage != ""{
 			return a, nil
-		} 
-		cmds = append(cmds, commands.UpdateBoard(msg.Board))
-		if msg.NextStep != nil {
-			cmds = append(cmds, commands.UpdateSteps(msg.NextStep))
 		}
+		highlightPosition := []cells.Position{}
+		if msg.NextStep != nil {
+			cmds = append(cmds, commands.SetNextStep(msg.NextStep))
+			highlightPosition = []cells.Position{msg.NextStep.GetPosition()}
+		}
+		cmds = append(cmds, commands.UpdateBoard(msg.Board, highlightPosition))
 		return a, tea.Batch(cmds...)
 
 	case commands.UpdateBoardMsg:
 		b, c := a.board.Update(msg)
 		cmd = c
+		a.board = b
 
-		switch b := b.(type) {
-		case components.BoardModel:
-			a.board = b
-		}
-
-	case commands.UpdateStepsMsg:
+	case commands.SetNextStepMsg:
 		l, c := a.steplist.Update(msg)
 		cmd = c
-
-		switch l := l.(type) {
-		case components.StepListModel:
-			a.steplist = l
-		}
+		a.steplist = l
 	}
 
 	return a, cmd
